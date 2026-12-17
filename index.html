@@ -125,31 +125,43 @@
           </button>
         </nav>
 
-    <!-- VISTA 1: TABELA DE PEDIDOS & VENDAS -->
-    <div id="view-sales" class="view-tab active bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl">
-      
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 sm:pb-5 border-b border-slate-700/60">
-        <div>
-          <h2 class="text-lg font-bold text-white tracking-tight" data-i18n="table_title">Lista de Vendas & QR Codes Pix</h2>
-          <p class="text-xs text-slate-400" data-i18n="table_subtitle">Gerencie status, cobranças WhatsApp, recibos e QR Codes Pix</p>
+        <!-- AÇÕES RÁPIDAS SUPERIORES -->
+        <div class="flex items-center gap-2">
+          <button onclick="App.UI.openCashReportModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-invoice-dollar text-indigo-400"></i>
+            <span class="hidden sm:inline" data-i18n="btn_cash_report">Fechamento</span>
+          </button>
+          <button onclick="App.Services.exportCSV()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv text-emerald-400"></i>
+            <span class="hidden sm:inline" data-i18n="btn_export">Exportar</span>
+          </button>
+          <button onclick="App.UI.openSettingsModal()" aria-label="Configurações e Idioma" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+            <span id="header-lang-flag">🇧🇷</span>
+            <i class="fa-solid fa-gear text-slate-300"></i>
+          </button>
+          <button onclick="App.UI.openNewOrderModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow-md flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="btn_new_order">Novo Pedido</span>
+          </button>
         </div>
+      </div>
 
       <!-- MENU DE NAVEGAÇÃO MOBILE -->
       <nav aria-label="Navegação Mobile" class="flex lg:hidden items-center gap-1.5 pb-3 overflow-x-auto">
         <button data-tab="sales" onclick="App.UI.switchTab('sales')" class="nav-tab-btn bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
-          <i class="fa-solid fa-receipt"></i> <span data-i18n="nav_sales">Vendas</span>
+          <i class="fa-solid fa-receipt"></i> <span data-i18n="nav_sales">Vendas & Pedidos</span>
         </button>
         <button data-tab="catalog" onclick="App.UI.switchTab('catalog')" class="nav-tab-btn text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
           <i class="fa-solid fa-box-open text-violet-400"></i> <span data-i18n="nav_catalog">Catálogo</span>
         </button>
         <button data-tab="analytics" onclick="App.UI.switchTab('analytics')" class="nav-tab-btn text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
-          <i class="fa-solid fa-chart-pie"></i> <span data-i18n="nav_dashboard">Dashboard</span>
+          <i class="fa-solid fa-chart-pie"></i> <span data-i18n="nav_dashboard">Dashboard & IA</span>
         </button>
         <button data-tab="autorepair" onclick="App.UI.switchTab('autorepair')" class="nav-tab-btn text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
           <i class="fa-solid fa-shield-halved text-emerald-400"></i> <span data-i18n="nav_autorepair">Auto-Reparo</span>
         </button>
         <button data-tab="dev" onclick="App.UI.tryOpenDevPanel()" class="nav-tab-btn text-slate-400 bg-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center gap-1.5">
-          <i class="fa-solid fa-code text-amber-400"></i> <span data-i18n="nav_dev">Dev</span>
+          <i class="fa-solid fa-code text-amber-400"></i> <span data-i18n="nav_dev">Painel Dev</span>
         </button>
       </nav>
     </div>
@@ -158,7 +170,7 @@
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-6 space-y-3.5 sm:space-y-6 pb-20 sm:pb-8">
 
-    <!-- KPI CARDS (COMPACTO PARA MOBILE) -->
+    <!-- KPI CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
       <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-3 sm:p-4 flex items-center justify-between shadow-sm">
         <div class="space-y-0.5 min-w-0">
@@ -283,43 +295,80 @@
             <option value="Cancelado" data-i18n="status_canceled">Cancelados</option>
           </select>
 
-          <div class="relative min-w-[200px]">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
-            <input type="text" id="search-orders" aria-label="Buscar pedidos" oninput="App.UI.renderTable()" placeholder="Buscar cliente ou produto..." data-i18n-placeholder="search_placeholder" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-indigo-500">
+          <select id="sort-orders" aria-label="Ordenar pedidos" onchange="App.UI.renderTable()" class="bg-slate-900 border border-slate-700 text-slate-200 text-[11px] sm:text-xs rounded-xl px-2.5 py-2 sm:px-3 sm:py-2.5 focus:outline-none focus:border-indigo-500">
+            <option value="DATE_DESC" data-i18n="sort_newest">Mais Recentes</option>
+            <option value="DATE_ASC" data-i18n="sort_oldest">Mais Antigos</option>
+            <option value="AMOUNT_DESC" data-i18n="sort_highest">Maior Valor</option>
+            <option value="AMOUNT_ASC" data-i18n="sort_lowest">Menor Valor</option>
+          </select>
+
+          <div class="relative col-span-2 lg:col-span-1 lg:min-w-[200px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 sm:top-3 text-slate-500 text-xs"></i>
+            <input type="text" id="search-orders" aria-label="Buscar pedidos" oninput="App.UI.renderTable()" placeholder="Buscar cliente ou produto..." data-i18n-placeholder="search_placeholder" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl pl-9 pr-4 py-2 sm:py-2.5 focus:outline-none focus:border-indigo-500">
           </div>
         </div>
       </div>
-    </div>
 
-      <div id="analytics-insights" class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-4 text-xs text-slate-200 leading-relaxed"></div>
+      <!-- CARDS MOBILE -->
+      <div id="orders-mobile-cards" class="space-y-2.5 md:hidden"></div>
+
+      <!-- TABELA DESKTOP -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-700/80 text-slate-400 uppercase text-[11px] tracking-wider">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4" data-i18n="th_customer">Cliente</th>
+              <th class="py-3 px-4" data-i18n="th_product_qty">Produto / Qtd</th>
+              <th class="py-3 px-4" data-i18n="th_total_paid">Total / Pago</th>
+              <th class="py-3 px-4" data-i18n="th_status">Status</th>
+              <th class="py-3 px-4" data-i18n="th_date">Data</th>
+              <th class="py-3 px-4 text-right" data-i18n="th_actions">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body" class="divide-y divide-slate-700/50 text-slate-200"></tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- VISTA 4: AUTO-REPARO DO SISTEMA -->
-    <section id="view-autorepair" class="view-tab bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl space-y-4">
-      <div class="border-b border-slate-700/60 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- VISTA 2: CATÁLOGO DE PRODUTOS & SERVIÇOS -->
+    <section id="view-catalog" class="view-tab bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
         <div>
           <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-emerald-400"></i> <span data-i18n="repair_title">Auto-Reparo e Integridade de Dados</span>
+            <i class="fa-solid fa-box-open text-violet-400"></i> <span data-i18n="catalog_title">Catálogo de Produtos & Serviços</span>
           </h2>
-          <p class="text-xs text-slate-400" data-i18n="repair_subtitle">Valida esquemas de pedidos, quantidades, catálogo e chaves Pix</p>
+          <p class="text-xs text-slate-400" data-i18n="catalog_subtitle">Cadastre itens recorrentes para preencher pedidos em 1 clique</p>
         </div>
-        <button onclick="App.Services.runManualDiagnostic()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 self-start sm:self-auto">
-          <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_run_diagnostic">Executar Diagnóstico</span>
+        <button onclick="App.UI.openNewProductModal()" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 self-start sm:self-auto">
+          <i class="fa-solid fa-plus"></i> <span data-i18n="btn_new_product">Novo Item no Catálogo</span>
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
-          <p class="text-slate-400 font-medium" data-i18n="repair_status_label">Status do Diagnóstico:</p>
-          <p class="text-emerald-400 font-bold text-sm mt-1 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> <span data-i18n="repair_status_ok">Sistema Saudável & Validado</span>
-          </p>
+      <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- VISTA 3: DASHBOARD ANALÍTICO & IA -->
+    <section id="view-analytics" class="view-tab bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-xl space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-indigo-400"></i> <span data-i18n="analytics_title">Dashboard Analítico & Inteligência</span>
+          </h2>
+          <p class="text-xs text-slate-400" data-i18n="analytics_subtitle">Distribuição em tempo real de pagamentos e receita por produto</p>
         </div>
-        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
-          <p class="text-slate-400 font-medium" data-i18n="repair_fixes_label">Saneamentos Efetuados:</p>
-          <p id="repair-patch-count" class="text-white font-bold text-sm mt-1">0</p>
-        </div>
+        <button onclick="App.UI.toggleGatoPixelModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 self-start sm:self-auto">
+          <i class="fa-solid fa-cat"></i> <span data-i18n="btn_consult_ai">Consultar GatoPixel AI</span>
+        </button>
       </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3" data-i18n="chart_status_title">Pedidos por Status</h3>
+          <div class="h-64 relative">
+            <canvas id="chart-status"></canvas>
+          </div>
+        </div>
 
         <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
           <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3" data-i18n="chart_products_title">Faturamento por Produto</h3>
@@ -798,6 +847,9 @@
         patchCount: 0,
         lastDeletedOrder: null,
         lastWhatsappCopy: "",
+        receivablePanelOpen: true,
+        autoRepairIntervalId: null,
+        isAutoRepairRunning: false,
         charts: {
           status: null,
           products: null
@@ -1246,7 +1298,7 @@
         isOrderOverdue(order) {
           if (!order || order.status === "Aprovado" || order.status === "Cancelado") return false;
           if (!order.dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(order.dueDate)) return false;
-          const remaining = Math.max(0, Number((order.amount - order.paidAmount).toFixed(2)));
+          const remaining = Math.max(0, Number(((order.amount || 0) - (order.paidAmount || 0)).toFixed(2)));
           if (remaining <= 0) return false;
           const todayStr = new Date().toISOString().split("T")[0];
           return order.dueDate < todayStr;
@@ -1320,7 +1372,7 @@
             discountValue,
             shipping,
             amount,
-            paidAmount,
+            paidAmount: Number(paidAmount.toFixed(2)),
             status,
             dueDate: /^\d{4}-\d{2}-\d{2}$/.test(raw?.dueDate) ? raw.dueDate : "",
             stockDeducted: Boolean(raw?.stockDeducted),
@@ -1337,7 +1389,7 @@
             id: Number.isInteger(raw?.id) && raw.id > 0 ? raw.id : fallbackId,
             name: String(raw?.name || "Item").trim(),
             category: String(raw?.category || "Geral").trim(),
-            price,
+            price: Number(price.toFixed(2)),
             stock
           };
         },
@@ -1364,9 +1416,9 @@
 
       API: {
         KEYS: {
-          ORDERS: "gatopixel_orders_v4",
-          PRODUCTS: "gatopixel_products_v4",
-          CONFIG: "gatopixel_config_v4"
+          ORDERS: "gatopixel_orders_v5",
+          PRODUCTS: "gatopixel_products_v5",
+          CONFIG: "gatopixel_config_v5"
         },
 
         getDefaultOrders() {
@@ -1380,16 +1432,19 @@
 
         getDefaultProducts() {
           return [
-            { id: 1, name: "GatoPixel Sales Engine", category: "Software", price: 149.90 },
-            { id: 2, name: "Consultoria Premium", category: "Serviço", price: 149.50 },
-            { id: 3, name: "Pack Automação WhatsApp", category: "Digital", price: 29.90 }
+            { id: 1, name: "GatoPixel Sales Engine", category: "Software", price: 149.90, stock: null },
+            { id: 2, name: "Consultoria Premium", category: "Serviço", price: 149.50, stock: null },
+            { id: 3, name: "Pack Automação WhatsApp", category: "Digital", price: 29.90, stock: null }
           ];
         },
 
         async fetchOrders() {
-          await new Promise(r => setTimeout(r, 80));
+          await new Promise(r => setTimeout(r, 50));
           try {
-            const raw = localStorage.getItem(this.KEYS.ORDERS) || localStorage.getItem("gatopixel_orders_v3") || localStorage.getItem("gatopixel_orders_v2");
+            const raw = localStorage.getItem(this.KEYS.ORDERS)
+              || localStorage.getItem("gatopixel_orders_v4")
+              || localStorage.getItem("gatopixel_orders_v3")
+              || localStorage.getItem("gatopixel_orders_v2");
             if (!raw) {
               const seed = this.getDefaultOrders();
               localStorage.setItem(this.KEYS.ORDERS, JSON.stringify(seed));
@@ -1409,7 +1464,9 @@
 
         async fetchProducts() {
           try {
-            const raw = localStorage.getItem(this.KEYS.PRODUCTS) || localStorage.getItem("gatopixel_products_v3");
+            const raw = localStorage.getItem(this.KEYS.PRODUCTS)
+              || localStorage.getItem("gatopixel_products_v4")
+              || localStorage.getItem("gatopixel_products_v3");
             if (!raw) {
               const seed = this.getDefaultProducts();
               localStorage.setItem(this.KEYS.PRODUCTS, JSON.stringify(seed));
@@ -1429,7 +1486,10 @@
 
         async fetchConfig() {
           try {
-            const raw = localStorage.getItem(this.KEYS.CONFIG) || localStorage.getItem("gatopixel_config_v3") || localStorage.getItem("gatopixel_config_v2");
+            const raw = localStorage.getItem(this.KEYS.CONFIG)
+              || localStorage.getItem("gatopixel_config_v4")
+              || localStorage.getItem("gatopixel_config_v3")
+              || localStorage.getItem("gatopixel_config_v2");
             return raw ? { ...App.State.config, ...JSON.parse(raw) } : App.State.config;
           } catch (_) {
             return App.State.config;
@@ -1442,7 +1502,7 @@
         },
 
         async verifyPinOnServer(pin) {
-          await new Promise(r => setTimeout(r, 180));
+          await new Promise(r => setTimeout(r, 150));
           const expectedHash = "9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0"; // SHA-256("0000")
           if (window.crypto && window.crypto.subtle) {
             const msgBuffer = new TextEncoder().encode(pin);
@@ -1498,21 +1558,146 @@
         }
       },
 
-    function updateKPIs() {
-      try {
-        const validOrders = getValidOrders();
-        const totalRevenue = validOrders.reduce((acc, o) => acc + (o.paidAmount || (o.status === 'Aprovado' ? o.amount : 0)), 0);
-        const totalOrders = validOrders.length;
-        const approvedCount = validOrders.filter(o => o.status === 'Aprovado').length;
-        const conversionRate = totalOrders > 0 ? ((approvedCount / totalOrders) * 100).toFixed(0) : 0;
-        const avgTicket = approvedCount > 0 ? (totalRevenue / approvedCount) : 0;
+      Services: {
+        async init() {
+          App.State.config = await App.API.fetchConfig();
+          const rawOrders = await App.API.fetchOrders();
+          const rawProducts = await App.API.fetchProducts();
 
-        safeSetText('kpi-revenue', `R$ ${totalRevenue.toFixed(2)}`);
-        safeSetText('kpi-total-orders', `${totalOrders}`);
-        safeSetText('kpi-conversion', `${conversionRate}%`);
-        safeSetText('kpi-avg-ticket', `R$ ${avgTicket.toFixed(2)}`);
-      } catch (e) {}
-    }
+          App.State.orders = Array.isArray(rawOrders)
+            ? rawOrders.map((o, i) => App.Utils.sanitizeOrder(o, i + 1))
+            : [];
+          App.State.products = Array.isArray(rawProducts)
+            ? rawProducts.map((p, i) => App.Utils.sanitizeProduct(p, i + 1))
+            : [];
+
+          await App.API.persistOrders(App.State.orders);
+          await App.API.persistProducts(App.State.products);
+          await App.API.persistConfig(App.State.config);
+
+          App.UI.applyTranslations();
+          App.UI.refreshAll();
+          this.startAutoRepairMonitor();
+        },
+
+        startAutoRepairMonitor() {
+          if (App.State.autoRepairIntervalId) {
+            clearInterval(App.State.autoRepairIntervalId);
+          }
+          App.State.autoRepairIntervalId = setInterval(() => {
+            if (App.State.isAutoRepairRunning) return;
+            App.State.isAutoRepairRunning = true;
+
+            const runTask = () => {
+              this.runBackgroundSanitization().finally(() => {
+                App.State.isAutoRepairRunning = false;
+              });
+            };
+
+            if (typeof window.requestIdleCallback === "function") {
+              window.requestIdleCallback(runTask, { timeout: 2000 });
+            } else {
+              setTimeout(runTask, 50);
+            }
+          }, 15000);
+        },
+
+        async runBackgroundSanitization() {
+          let fixes = 0;
+          const sanitizedOrders = App.State.orders.map((o, i) => {
+            const clean = App.Utils.sanitizeOrder(o, i + 1);
+            if (JSON.stringify(clean) !== JSON.stringify(o)) fixes++;
+            return clean;
+          });
+          const sanitizedProducts = App.State.products.map((p, i) => {
+            const clean = App.Utils.sanitizeProduct(p, i + 1);
+            if (JSON.stringify(clean) !== JSON.stringify(p)) fixes++;
+            return clean;
+          });
+
+          if (fixes > 0) {
+            App.State.orders = sanitizedOrders;
+            App.State.products = sanitizedProducts;
+            await App.API.persistOrders(App.State.orders);
+            await App.API.persistProducts(App.State.products);
+            App.State.patchCount += fixes;
+            const countEl = document.getElementById("repair-patch-count");
+            if (countEl) countEl.textContent = `${App.State.patchCount}`;
+            this.logRepair(`[AUTO-FIX] ${fixes} inconsistência(s) corrigida(s) em segundo plano.`);
+            App.UI.refreshAll();
+          }
+        },
+
+        async adjustStockForOrder(order, deltaSign) {
+          if (!order || !Array.isArray(order.items)) return;
+          let changed = false;
+
+          for (const item of order.items) {
+            const prod = App.State.products.find(
+              p => p.name.trim().toLowerCase() === String(item.product || "").trim().toLowerCase()
+            );
+            if (prod && prod.stock !== null && prod.stock !== undefined) {
+              const delta = (Number(item.quantity) || 1) * deltaSign;
+              prod.stock = Math.max(0, Number(prod.stock) + delta);
+              changed = true;
+            }
+          }
+
+          if (changed) {
+            await App.API.persistProducts(App.State.products);
+            App.UI.renderCatalog();
+          }
+        },
+
+        async saveOrder(event) {
+          if (event) event.preventDefault();
+          App.UI.recalculateOrderTotals();
+
+          const idVal = document.getElementById("order-id").value;
+          const customer = (document.getElementById("order-customer").value || "").trim();
+          const phone = (document.getElementById("order-phone").value || "").replace(/\D/g, "");
+          const status = document.getElementById("order-status").value || "Pendente";
+          const dueDate = document.getElementById("order-due-date").value || "";
+          const discountType = document.getElementById("order-discount-type").value === "PERCENT" ? "PERCENT" : "FIXED";
+          const discount = Math.max(0, parseFloat(document.getElementById("order-discount").value) || 0);
+          const shipping = Math.max(0, parseFloat(document.getElementById("order-shipping").value) || 0);
+
+          const rows = Array.from(document.querySelectorAll("#order-items-container .order-item-row"));
+          const items = rows.map(row => {
+            const product = (row.querySelector(".item-product-input")?.value || "").trim();
+            const quantity = Math.max(1, parseInt(row.querySelector(".item-qty-input")?.value, 10) || 1);
+            const unitPrice = Math.max(0, parseFloat(row.querySelector(".item-price-input")?.value) || 0);
+            return {
+              product,
+              quantity,
+              unitPrice: Number(unitPrice.toFixed(2)),
+              subtotal: Number((quantity * unitPrice).toFixed(2))
+            };
+          }).filter(it => it.product.length > 0);
+
+          if (!customer || items.length === 0) {
+            App.UI.showToast("Informe o cliente e pelo menos um produto válido.", "error");
+            return;
+          }
+
+          const subtotal = Number(items.reduce((acc, it) => acc + it.subtotal, 0).toFixed(2));
+          const discountValue = discountType === "PERCENT"
+            ? Number((subtotal * (Math.min(100, discount) / 100)).toFixed(2))
+            : Math.min(subtotal, discount);
+          const amount = Number(Math.max(0, subtotal - discountValue + shipping).toFixed(2));
+
+          let paidAmount = Math.max(0, parseFloat(document.getElementById("order-paid").value) || 0);
+          if (status === "Aprovado" && paidAmount === 0 && amount > 0) {
+            paidAmount = amount;
+          }
+
+          const totalQty = items.reduce((acc, it) => acc + it.quantity, 0);
+          const summaryProduct = items.length === 1
+            ? items[0].product
+            : `${items[0].product} (+${items.length - 1} ${items.length === 2 ? "item" : "itens"})`;
+          const summaryUnitPrice = items.length === 1
+            ? items[0].unitPrice
+            : Number((subtotal / Math.max(1, totalQty)).toFixed(2));
 
           if (idVal) {
             const id = parseInt(idVal, 10);
@@ -1522,7 +1707,7 @@
               if (prev.stockDeducted) {
                 await this.adjustStockForOrder(prev, +1);
               }
-              const updatedOrder = {
+              const updatedOrder = App.Utils.sanitizeOrder({
                 ...prev,
                 customer,
                 phone,
@@ -1540,7 +1725,8 @@
                 status,
                 dueDate,
                 stockDeducted: status !== "Cancelado"
-              };
+              }, id);
+
               if (updatedOrder.stockDeducted) {
                 await this.adjustStockForOrder(updatedOrder, -1);
               }
@@ -1548,7 +1734,7 @@
             }
           } else {
             const nextId = App.State.orders.length ? Math.max(...App.State.orders.map(o => o.id)) + 1 : 1;
-            const newOrder = {
+            const newOrder = App.Utils.sanitizeOrder({
               id: nextId,
               customer,
               phone,
@@ -1567,7 +1753,8 @@
               dueDate,
               stockDeducted: status !== "Cancelado",
               date: new Date().toISOString().split("T")[0]
-            };
+            }, nextId);
+
             if (newOrder.stockDeducted) {
               await this.adjustStockForOrder(newOrder, -1);
             }
@@ -1580,57 +1767,65 @@
           App.UI.showToast(App.UI.t("toast_order_saved"), "success");
         },
 
-    let currentPixOrderId = null;
+        async toggleOrderStatus(id) {
+          const order = App.State.orders.find(o => o.id === id);
+          if (!order) return;
 
-    // GERADOR DE SOM SINTÉTICO PARA APROVAÇÃO DE VENDA (Web Audio API)
-    function playSuccessSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {
-        console.warn("Áudio desativado no navegador");
-      }
-    }
+          const cycle = ["Pendente", "Parcial", "Aprovado", "Cancelado"];
+          const nextStatus = cycle[(cycle.indexOf(order.status) + 1) % cycle.length];
+          const wasActive = order.status !== "Cancelado" && order.stockDeducted;
 
-    // EXPORTAR DADOS EM CSV
-    window.exportSalesToCSV = function() {
-      try {
-        const validOrders = getValidOrders();
-        if (!validOrders.length) {
-          showToast("Nenhum pedido para exportar.", "info");
-          return;
-        }
+          order.status = nextStatus;
+          if (nextStatus === "Aprovado" && order.paidAmount < order.amount) {
+            order.paidAmount = order.amount;
+          } else if (nextStatus === "Pendente") {
+            order.paidAmount = 0;
+          }
 
-        let csv = "ID,Cliente,Produto,Valor Total,Valor Pago,Status,Data\n";
-        validOrders.forEach(o => {
-          csv += `"${o.id}","${(o.customer || '').replace(/"/g, '""')}","${(o.product || '').replace(/"/g, '""')}","${o.amount}","${o.paidAmount || 0}","${o.status}","${o.date || ''}"\n`;
-        });
+          const willBeActive = nextStatus !== "Cancelado";
+          if (wasActive && !willBeActive) {
+            await this.adjustStockForOrder(order, +1);
+            order.stockDeducted = false;
+          } else if (!wasActive && willBeActive) {
+            await this.adjustStockForOrder(order, -1);
+            order.stockDeducted = true;
+          }
 
-        const blob = new Blob(["\ufeff" + csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `vendas_gatopixel_${new Date().toISOString().split('T')[0]}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+          if (nextStatus === "Aprovado") {
+            App.Utils.playSuccessSound();
+          }
 
-        showToast("Relatório CSV baixado!", "success");
-      } catch (err) {
-        showToast("Erro ao gerar CSV", "error");
-      }
-    };
+          await App.API.persistOrders(App.State.orders);
+          App.UI.refreshAll();
+        },
+
+        async deleteOrder(id) {
+          const idx = App.State.orders.findIndex(o => o.id === id);
+          if (idx === -1) return;
+          const [removed] = App.State.orders.splice(idx, 1);
+          if (removed && removed.stockDeducted) {
+            await this.adjustStockForOrder(removed, +1);
+          }
+          App.State.lastDeletedOrder = removed;
+          await App.API.persistOrders(App.State.orders);
+          App.UI.refreshAll();
+          App.UI.showToast(App.UI.t("toast_order_deleted"), "info", {
+            label: App.UI.t("btn_undo"),
+            onClick: async () => {
+              if (!App.State.lastDeletedOrder) return;
+              const restored = App.Utils.sanitizeOrder(App.State.lastDeletedOrder, App.State.lastDeletedOrder.id);
+              if (restored.stockDeducted) {
+                await this.adjustStockForOrder(restored, -1);
+              }
+              App.State.orders.push(restored);
+              App.State.orders.sort((a, b) => a.id - b.id);
+              App.State.lastDeletedOrder = null;
+              await App.API.persistOrders(App.State.orders);
+              App.UI.refreshAll();
+              App.UI.showToast(App.UI.t("toast_order_restored"), "success");
+            }
+          });
+        },
 
         async saveProduct(event) {
           if (event) event.preventDefault();
@@ -1646,10 +1841,12 @@
           if (idVal) {
             const id = parseInt(idVal, 10);
             const idx = App.State.products.findIndex(p => p.id === id);
-            if (idx !== -1) App.State.products[idx] = { id, name, category, price, stock };
+            if (idx !== -1) {
+              App.State.products[idx] = App.Utils.sanitizeProduct({ id, name, category, price, stock }, id);
+            }
           } else {
             const nextId = App.State.products.length ? Math.max(...App.State.products.map(p => p.id)) + 1 : 1;
-            App.State.products.push({ id: nextId, name, category, price, stock });
+            App.State.products.push(App.Utils.sanitizeProduct({ id: nextId, name, category, price, stock }, nextId));
           }
 
           await App.API.persistProducts(App.State.products);
@@ -1832,13 +2029,16 @@
         },
 
         exportCSV() {
-          if (!App.State.orders.length) return;
+          if (!App.State.orders.length) {
+            App.UI.showToast("Nenhum pedido para exportar.", "info");
+            return;
+          }
           let csv = "ID,Cliente,WhatsApp,Produto,Quantidade,Valor Unitario,Valor Total,Valor Pago,Status,Data\n";
           App.State.orders.forEach(o => {
             const prodList = Array.isArray(o.items) && o.items.length
-              ? o.items.map(it => `${it.quantity}x ${it.product} (${it.unitPrice.toFixed(2)})`).join(" | ")
+              ? o.items.map(it => `${it.quantity}x ${it.product} (${Number(it.unitPrice || 0).toFixed(2)})`).join(" | ")
               : o.product;
-            csv += `"${o.id}","${o.customer.replace(/"/g, '""')}","${o.phone || ""}","${prodList.replace(/"/g, '""')}","${o.quantity}","${o.unitPrice.toFixed(2)}","${o.amount.toFixed(2)}","${o.paidAmount.toFixed(2)}","${o.status}","${o.date}"\n`;
+            csv += `"${o.id}","${String(o.customer || "").replace(/"/g, '""')}","${o.phone || ""}","${String(prodList || "").replace(/"/g, '""')}","${o.quantity}","${Number(o.unitPrice || 0).toFixed(2)}","${Number(o.amount || 0).toFixed(2)}","${Number(o.paidAmount || 0).toFixed(2)}","${o.status}","${o.date}"\n`;
           });
           const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
@@ -1847,6 +2047,7 @@
           a.download = `vendas_gatopixel_${new Date().toISOString().split("T")[0]}.csv`;
           a.click();
           URL.revokeObjectURL(url);
+          App.UI.showToast("Relatório CSV baixado!", "success");
         },
 
         exportFullBackup() {
@@ -1921,6 +2122,7 @@
           document.getElementById("repair-patch-count").textContent = `${App.State.patchCount}`;
           this.logRepair(`Diagnóstico concluído: ${App.State.orders.length} pedidos e ${App.State.products.length} itens verificados (${fixes} correções).`);
           App.UI.refreshAll();
+          App.UI.showToast("Diagnóstico completo!", "success");
         },
 
         logRepair(msg) {
@@ -1956,7 +2158,7 @@
 
         async injectMockOrder() {
           const nextId = App.State.orders.length ? Math.max(...App.State.orders.map(o => o.id)) + 1 : 1;
-          App.State.orders.push({
+          App.State.orders.push(App.Utils.sanitizeOrder({
             id: nextId,
             customer: `Cliente Teste #${nextId}`,
             phone: "11999998888",
@@ -1967,10 +2169,11 @@
             paidAmount: 0,
             status: "Pendente",
             date: new Date().toISOString().split("T")[0]
-          });
+          }, nextId));
           await App.API.persistOrders(App.State.orders);
           document.getElementById("dev-json-editor").value = JSON.stringify({ orders: App.State.orders, products: App.State.products }, null, 2);
           App.UI.refreshAll();
+          App.UI.showToast("Pedido de teste injetado!", "info");
         },
 
         async resetDatabase() {
@@ -1978,15 +2181,17 @@
           await App.API.persistOrders([]);
           document.getElementById("dev-json-editor").value = JSON.stringify({ orders: [], products: App.State.products }, null, 2);
           App.UI.refreshAll();
+          App.UI.showToast("Banco de dados resetado!", "info");
         },
 
         askGatoPixel(action) {
           const orders = App.State.orders;
           if (action === "analyze") {
-            const totalRev = orders.reduce((acc, o) => acc + o.paidAmount, 0);
-            const totalItemsSold = orders.reduce((acc, o) => acc + o.quantity, 0);
-            const pending = orders.filter(o => o.status === "Pendente" || o.status === "Parcial");
-            const pendingValue = pending.reduce((acc, o) => acc + Math.max(0, o.amount - o.paidAmount), 0);
+            const activeOrders = orders.filter(o => o.status !== "Cancelado");
+            const totalRev = activeOrders.reduce((acc, o) => acc + (Number(o.paidAmount) || 0), 0);
+            const totalItemsSold = activeOrders.reduce((acc, o) => acc + (Number(o.quantity) || 1), 0);
+            const pending = activeOrders.filter(o => o.status === "Pendente" || o.status === "Parcial");
+            const pendingValue = pending.reduce((acc, o) => acc + Math.max(0, (o.amount || 0) - (o.paidAmount || 0)), 0);
 
             let reply = `📊 <strong>${App.UI.t("ai_btn_analyze")}:</strong><br>`;
             reply += `• ${App.UI.t("kpi_revenue")}: <strong>${App.Utils.formatCurrency(totalRev)}</strong><br>`;
@@ -1999,7 +2204,7 @@
               App.UI.appendChatMessage("Nenhum pedido pendente no momento!", "cat");
               return;
             }
-            const remaining = Math.max(0, target.amount - target.paidAmount);
+            const remaining = Math.max(0, (target.amount || 0) - (target.paidAmount || 0));
             const pixCode = this.generatePixCode(App.State.config.pixKey, App.State.config.merchantName, App.State.config.merchantCity, remaining);
             const msg = `Olá ${target.customer}! 👋 Aqui é da ${App.State.config.merchantName}. Lembrete do pedido: ${target.quantity}x ${target.product} (${App.Utils.formatCurrency(remaining)}). Pix Copia e Cola: ${pixCode}`;
             App.State.lastWhatsappCopy = msg;
@@ -2032,7 +2237,7 @@
             } else {
               App.UI.appendChatMessage("🐾 Use os botões rápidos abaixo para analisar vendas ou gerar mensagens Pix!", "cat");
             }
-          }, 250);
+          }, 200);
         }
       },
 
@@ -2078,6 +2283,14 @@
           } else {
             document.getElementById("modal-dev-auth").classList.remove("hidden");
             document.getElementById("dev-pin-input").focus();
+          }
+        },
+
+        toggleReceivableBreakdown() {
+          App.State.receivablePanelOpen = !App.State.receivablePanelOpen;
+          const listEl = document.getElementById("receivable-list");
+          if (listEl) {
+            listEl.classList.toggle("hidden", !App.State.receivablePanelOpen);
           }
         },
 
@@ -2298,166 +2511,49 @@
           document.getElementById("modal-cash-report").classList.remove("hidden");
         },
 
-          body.innerHTML = `
-            <div class="text-center border-b border-dashed border-slate-300 pb-3">
-              <div class="font-extrabold text-base text-slate-900">${App.Utils.escapeHtml(App.State.config.merchantName)}</div>
-              <div class="text-[11px] text-slate-500">${App.Utils.escapeHtml(App.State.config.merchantCity)}</div>
-              <div class="text-[10px] font-mono text-slate-400 mt-1">${this.t("receipt_modal_title")} #${String(order.id).padStart(4, "0")}</div>
-            </div>
-            <div class="space-y-1.5 border-b border-dashed border-slate-300 pb-3">
-              <div class="flex justify-between"><span class="text-slate-500">${this.t("th_date")}:</span><span class="font-semibold">${App.Utils.escapeHtml(order.date)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">${this.t("th_customer")}:</span><span class="font-semibold">${App.Utils.escapeHtml(order.customer)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">${this.t("label_product")}</span><span class="font-semibold">${App.Utils.escapeHtml(order.product)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">${this.t("label_quantity")}</span><span class="font-semibold">${order.quantity}x ${App.Utils.formatCurrency(order.unitPrice)}</span></div>
-              <div class="flex justify-between"><span class="text-slate-500">${this.t("th_status")}:</span><span class="font-bold">${App.Utils.escapeHtml(statusLabel)}</span></div>
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-sm"><span class="font-semibold text-slate-700">Total:</span><span class="font-extrabold text-slate-900">${App.Utils.formatCurrency(order.amount)}</span></div>
-              <div class="flex justify-between text-emerald-700"><span>Pago:</span><span class="font-bold">${App.Utils.formatCurrency(order.paidAmount)}</span></div>
-              ${remaining > 0 ? `<div class="flex justify-between text-amber-700"><span>Saldo:</span><span class="font-bold">${App.Utils.formatCurrency(remaining)}</span></div>` : ""}
-            </div>
-            <div class="pt-2 text-center text-[10px] text-slate-400">
-              Pix: ${App.Utils.escapeHtml(App.State.config.pixKey)}
-            </div>
-          `;
-          cardsContainer.appendChild(card);
+        renderCashReport() {
+          const body = document.getElementById("cash-report-body");
+          if (!body) return;
 
-          // 2. MONTAGEM DA TABELA DESKTOP
-          const tr = document.createElement('tr');
-          tr.className = "hover:bg-slate-700/40 transition";
-          tr.innerHTML = `
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-400">#${o.id}</td>
-            <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(o.customer)}</td>
-            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(prodName)}</td>
-            <td class="py-2.5 px-3">
-              <div class="font-bold text-white">R$ ${amt.toFixed(2)}</div>
-              <div class="text-[9px] text-slate-400">Pago: R$ ${paid.toFixed(2)} ${remaining > 0 ? `<span class="text-amber-400 font-semibold">(Falta R$ ${remaining.toFixed(2)})</span>` : ''}</div>
-            </td>
-            <td class="py-2.5 px-3">${statusBadge}</td>
-            <td class="py-2.5 px-3 text-slate-400">${o.date || '-'}</td>
-            <td class="py-2.5 px-3 text-right space-x-0.5">
-              <button onclick="openPixModal(${o.id})" class="p-1.5 text-indigo-400 hover:bg-slate-700 rounded-lg transition" title="Ver QR Code Pix">
-                <i class="fa-solid fa-qrcode text-sm"></i>
-              </button>
-              <button onclick="toggleOrderStatus(${o.id})" class="p-1.5 text-emerald-400 hover:bg-slate-700 rounded-lg transition" title="Alternar Status">
-                <i class="fa-solid fa-arrows-rotate text-sm"></i>
-              </button>
-              <button onclick="editOrder(${o.id})" class="p-1.5 text-slate-300 hover:bg-slate-700 rounded-lg transition" title="Editar">
-                <i class="fa-solid fa-pen text-sm"></i>
-              </button>
-              <button onclick="deleteOrder(${o.id})" class="p-1.5 text-rose-400 hover:bg-slate-700 rounded-lg transition" title="Excluir">
-                <i class="fa-solid fa-trash text-sm"></i>
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {}
-    }
+          const period = document.getElementById("cash-report-period")?.value || "MONTH";
+          const now = new Date();
+          const todayStr = now.toISOString().split("T")[0];
+          const monthPrefix = todayStr.slice(0, 7);
+          const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000).toISOString().split("T")[0];
 
-    function applyTranslations() {
-      try {
-        const lang = translations[currentLanguage] ? currentLanguage : 'pt';
-        const dict = translations[lang];
+          const inPeriod = App.State.orders.filter(o => {
+            if (period === "TODAY") return o.date === todayStr;
+            if (period === "7DAYS") return o.date >= sevenDaysAgo;
+            if (period === "MONTH") return o.date.startsWith(monthPrefix);
+            return true;
+          });
 
-        document.querySelectorAll('[data-i18n]').forEach(el => {
-          const key = el.getAttribute('data-i18n');
-          if (dict[key]) {
-            el.textContent = dict[key];
-          }
-        });
+          const active = inPeriod.filter(o => o.status !== "Cancelado");
+          const canceledCount = inPeriod.length - active.length;
+          const grossTotal = active.reduce((acc, o) => acc + (Number(o.amount) || 0), 0);
+          const receivedTotal = active.reduce((acc, o) => acc + (Number(o.paidAmount) || 0), 0);
+          const receivableTotal = active.reduce((acc, o) => acc + Math.max(0, (Number(o.amount) || 0) - (Number(o.paidAmount) || 0)), 0);
+          const discountsTotal = active.reduce((acc, o) => acc + (Number(o.discountValue) || 0), 0);
+          const shippingTotal = active.reduce((acc, o) => acc + (Number(o.shipping) || 0), 0);
 
-        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-          const key = el.getAttribute('data-i18n-placeholder');
-          if (dict[key]) {
-            el.placeholder = dict[key];
-          }
-        });
-
-        safeSetText('header-lang-flag', dict.flag);
-
-        const welcomeEl = document.getElementById('gatopixel-welcome-msg');
-        if (welcomeEl && dict.ai_welcome) {
-          welcomeEl.innerHTML = dict.ai_welcome;
-        }
-
-        renderTable();
-      } catch (err) {
-        console.warn("Erro ao aplicar traduções:", err);
-      }
-    }
-
-    // INICIALIZAÇÃO DA PÁGINA
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        applyTranslations();
-        updateKPIs();
-        initCharts();
-      } catch (err) {
-        console.warn("Erro na inicialização DOM:", err);
-      }
-
-      setInterval(() => {
-        if (isBackgroundProcessRunning) return;
-        isBackgroundProcessRunning = true;
-        
-        try {
-          if (window.requestIdleCallback) {
-            requestIdleCallback(() => {
-              autoRepararSistema();
-              isBackgroundProcessRunning = false;
+          const productRanking = {};
+          active.forEach(o => {
+            const list = Array.isArray(o.items) && o.items.length
+              ? o.items
+              : [{ product: o.product, quantity: o.quantity || 1, unitPrice: o.unitPrice || o.amount }];
+            list.forEach(it => {
+              const name = it.product || "Item";
+              const qty = Number(it.quantity) || 1;
+              const lineTotal = Number((qty * (Number(it.unitPrice) || 0)).toFixed(2));
+              if (!productRanking[name]) productRanking[name] = { qty: 0, total: 0 };
+              productRanking[name].qty += qty;
+              productRanking[name].total += lineTotal;
             });
-          } else {
-            setTimeout(() => {
-              autoRepararSistema();
-              isBackgroundProcessRunning = false;
-            }, 100);
-          }
-        } catch(e) {
-          isBackgroundProcessRunning = false;
-        }
-      }, 10000);
-    });
-
-    // LÓGICA DA IA GATOPIXEL
-    window.toggleGatoPixelModal = function() {
-      const modal = document.getElementById('modal-gatopixel-ai');
-      if (modal) {
-        modal.classList.toggle('hidden');
-      }
-    };
-
-    function addGatoPixelMessage(text, sender = 'cat') {
-      try {
-        const chatBox = document.getElementById('gatopixel-chat-messages');
-        if (!chatBox) return;
+          });
 
           const sortedRanking = Object.entries(productRanking).sort((a, b) => b[1].total - a[1].total);
 
-        if (sender === 'user') {
-          div.innerHTML = `
-            <div class="bg-indigo-600 text-white p-2.5 rounded-2xl rounded-tr-none max-w-[85%] leading-relaxed">
-              ${escapeHtml(text)}
-            </div>
-          `;
-        } else {
-          div.innerHTML = `
-            <div class="w-6 h-6 sm:w-7 sm:h-7 bg-indigo-600 text-white rounded-xl flex items-center justify-center text-[10px] sm:text-xs shrink-0 mt-0.5">
-              <i class="fa-solid fa-cat"></i>
-            </div>
-            <div class="bg-slate-100 text-slate-800 p-2.5 rounded-2xl rounded-tl-none max-w-[85%] leading-relaxed space-y-1.5">
-              ${text}
-            </div>
-          `;
-        }
-
-        chatBox.appendChild(div);
-        chatBox.scrollTop = chatBox.scrollHeight;
-      } catch (err) {
-        console.warn("Erro no chat da IA:", err);
-      }
-    }
-
+          body.innerHTML = `
             <div class="grid grid-cols-3 gap-2.5">
               <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                 <div class="text-[10px] text-slate-500 uppercase font-semibold">Total Vendido</div>
@@ -2729,41 +2825,285 @@
             };
             const statusHtml = isOverdue
               ? `<span class="bg-rose-500/25 text-rose-300 border border-rose-500/50 px-2.5 py-1 rounded-full font-bold text-[11px]"><i class="fa-solid fa-triangle-exclamation"></i> Vencido</span>`
-              : (badges[o.status] || badges.Pendente);'''
+              : (badges[o.status] || badges.Pendente);
 
-assert old_desktop_row_badges in html
-html = html.replace(old_desktop_row_badges, new_desktop_row_badges, 1)
+            const itemsDetail = (Array.isArray(o.items) && o.items.length > 0)
+              ? `<div class="space-y-0.5">${o.items.map(it => `<div class="text-slate-200"><span class="font-bold text-indigo-300">${it.quantity}x</span> ${App.Utils.escapeHtml(it.product)} <span class="text-slate-400 text-[10px]">(${App.Utils.formatCurrency(it.unitPrice)} ${this.t("unit_short")})</span></div>`).join("")}</div>`
+              : `<div class="font-medium text-white">${App.Utils.escapeHtml(o.product)}</div><div class="text-[10px] text-slate-400">${o.quantity}x ${App.Utils.formatCurrency(o.unitPrice)} ${this.t("unit_short")}</div>`;
 
-html = html.replace(
-    '<td class="py-3.5 px-4">${badges[o.status] || badges.Pendente}</td>',
-    '<td class="py-3.5 px-4">${statusHtml}${o.dueDate && o.status !== "Aprovado" ? `<div class="text-[10px] mt-1 ${isOverdue ? "text-rose-400 font-bold" : "text-slate-400"}">Venc: ${App.Utils.escapeHtml(o.dueDate)}</div>` : ""}</td>',
-    1
-)
+            return `
+              <tr class="hover:bg-slate-700/30 transition">
+                <td class="py-3.5 px-4 font-mono text-slate-400">#${o.id}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-semibold text-white">${App.Utils.escapeHtml(o.customer)}</div>
+                  ${o.phone ? `<div class="text-[10px] text-emerald-400"><i class="fa-brands fa-whatsapp"></i> ${App.Utils.escapeHtml(o.phone)}</div>` : ""}
+                </td>
+                <td class="py-3.5 px-4">${itemsDetail}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-white">${App.Utils.formatCurrency(o.amount)}</div>
+                  <div class="text-[10px] text-slate-400">${this.t("label_paid_amount").replace(":", "")}: <span class="text-emerald-400 font-semibold">${App.Utils.formatCurrency(o.paidAmount)}</span></div>
+                  ${remaining > 0 && o.status !== "Cancelado" ? `<div class="text-[10px] text-amber-400 font-semibold">${this.t("label_remaining_balance").replace(":", "")}: ${App.Utils.formatCurrency(remaining)}</div>` : ""}
+                </td>
+                <td class="py-3.5 px-4">${statusHtml}${o.dueDate && o.status !== "Aprovado" ? `<div class="text-[10px] mt-1 ${isOverdue ? "text-rose-400 font-bold" : "text-slate-400"}">Venc: ${App.Utils.escapeHtml(o.dueDate)}</div>` : ""}</td>
+                <td class="py-3.5 px-4 text-slate-400 font-mono text-[11px]">${App.Utils.escapeHtml(o.date)}</td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                  <button onclick="App.Services.openPixModal(${o.id})" title="QR Code Pix" aria-label="QR Code Pix" class="p-2 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 rounded-lg transition">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </button>
+                  <button onclick="App.Services.sendOrderWhatsapp(${o.id})" title="WhatsApp" aria-label="Enviar cobrança no WhatsApp" class="p-2 bg-green-500/15 hover:bg-green-500/25 text-green-400 rounded-lg transition">
+                    <i class="fa-brands fa-whatsapp"></i>
+                  </button>
+                  <button onclick="App.UI.openReceiptModal(${o.id})" title="Recibo" aria-label="Ver recibo" class="p-2 bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 rounded-lg transition">
+                    <i class="fa-solid fa-file-invoice"></i>
+                  </button>
+                  <button onclick="App.Services.toggleOrderStatus(${o.id})" title="Alternar Status" aria-label="Alternar status do pedido" class="p-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 rounded-lg transition">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                  </button>
+                  <button onclick="App.UI.editOrder(${o.id})" title="Editar" aria-label="Editar pedido" class="p-2 bg-slate-700/70 hover:bg-slate-600 text-slate-200 rounded-lg transition">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button onclick="App.Services.deleteOrder(${o.id})" title="Excluir" aria-label="Excluir pedido" class="p-2 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 rounded-lg transition">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        },
 
-    window.handleGatoPixelSubmit = function(event) {
-      if (event) event.preventDefault();
-      try {
-        const input = document.getElementById('gatopixel-input');
-        if (!input) return;
-        const text = input.value.trim();
-        if (!text) return;
+        renderCatalog() {
+          const grid = document.getElementById("catalog-grid");
+          if (!grid) return;
 
-        addGatoPixelMessage(text, 'user');
-        input.value = "";
+          if (!App.State.products.length) {
+            grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-xs">${App.Utils.escapeHtml(this.t("empty_catalog"))}</div>`;
+            return;
+          }
 
-        setTimeout(() => {
-          let answer = "Miau! Estou monitorando seus pedidos. Use os botões acima para ações rápidas!";
-          addGatoPixelMessage(answer, 'cat');
-        }, 500);
-      } catch (err) {
-        console.warn("Erro na submissão da IA:", err);
-      }
-    };
+          grid.innerHTML = App.State.products.map(p => {
+            const hasStock = p.stock !== null && p.stock !== undefined;
+            const stockBadge = hasStock
+              ? (p.stock > 0
+                ? `<span class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-semibold px-2 py-0.5 rounded-full">Estoque: ${p.stock} un.</span>`
+                : `<span class="bg-rose-500/15 text-rose-400 border border-rose-500/30 text-[10px] font-semibold px-2 py-0.5 rounded-full">Sem estoque (0)</span>`)
+              : `<span class="bg-slate-800 text-slate-400 border border-slate-700 text-[10px] font-medium px-2 py-0.5 rounded-full">Estoque ilimitado</span>`;
 
-    // GRÁFICOS CHART.JS
-    function initCharts() {
-      try {
-        if (typeof Chart === 'undefined') return;
+            return `
+              <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 flex flex-col justify-between gap-4 hover:border-violet-500/40 transition">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="bg-violet-500/15 text-violet-300 border border-violet-500/30 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">${App.Utils.escapeHtml(p.category)}</span>
+                    ${stockBadge}
+                  </div>
+                  <h3 class="font-bold text-white text-sm">${App.Utils.escapeHtml(p.name)}</h3>
+                  <p class="text-lg font-extrabold text-emerald-400">${App.Utils.formatCurrency(p.price)}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800">
+                  <button onclick="App.UI.openNewOrderModal(${p.id})" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt"></i> ${App.Utils.escapeHtml(this.t("btn_new_order"))}
+                  </button>
+                  <div class="flex items-center gap-1">
+                    <button onclick="App.UI.editProduct(${p.id})" aria-label="Editar item" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition">
+                      <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button onclick="App.Services.deleteProduct(${p.id})" aria-label="Excluir item" class="p-2 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 rounded-lg transition">
+                      <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        },
+
+        updateKPIs() {
+          const activeOrders = App.State.orders.filter(o => o.status !== "Cancelado");
+          const revenue = activeOrders.reduce((acc, o) => acc + (Number(o.paidAmount) || 0), 0);
+          const totalOrders = App.State.orders.length;
+          const approvedCount = App.State.orders.filter(o => o.status === "Aprovado").length;
+          const conversion = totalOrders > 0 ? Math.round((approvedCount / totalOrders) * 100) : 0;
+          const avgTicket = activeOrders.length > 0
+            ? activeOrders.reduce((acc, o) => acc + (Number(o.amount) || 0), 0) / activeOrders.length
+            : 0;
+
+          let totalReceivable = 0;
+          let pendingTotal = 0;
+          let partialTotal = 0;
+          let overdueTotal = 0;
+          const openItems = [];
+
+          activeOrders.forEach(o => {
+            const rem = Math.max(0, Number(((Number(o.amount) || 0) - (Number(o.paidAmount) || 0)).toFixed(2)));
+            if (rem > 0) {
+              totalReceivable += rem;
+              const isOverdue = App.Utils.isOrderOverdue(o);
+              if (isOverdue) overdueTotal += rem;
+              if (o.status === "Parcial") partialTotal += rem;
+              else pendingTotal += rem;
+
+              openItems.push({
+                id: o.id,
+                customer: o.customer,
+                phone: o.phone,
+                status: o.status,
+                dueDate: o.dueDate,
+                isOverdue,
+                remaining: rem
+              });
+            }
+          });
+
+          const grossActive = activeOrders.reduce((acc, o) => acc + (Number(o.amount) || 0), 0);
+          const paidPct = grossActive > 0 ? Math.min(100, Math.round((revenue / grossActive) * 100)) : 0;
+          const duePct = grossActive > 0 ? Math.max(0, 100 - paidPct) : 0;
+
+          const revEl = document.getElementById("kpi-revenue");
+          const recEl = document.getElementById("kpi-receivable");
+          const recSubEl = document.getElementById("kpi-receivable-sub");
+          const totEl = document.getElementById("kpi-total-orders");
+          const convEl = document.getElementById("kpi-conversion");
+          const avgEl = document.getElementById("kpi-avg-ticket");
+
+          if (revEl) revEl.textContent = App.Utils.formatCurrency(revenue);
+          if (recEl) recEl.textContent = App.Utils.formatCurrency(totalReceivable);
+          if (recSubEl) {
+            recSubEl.textContent = openItems.length === 0
+              ? "Tudo quitado!"
+              : `${openItems.length} ${openItems.length === 1 ? "pedido em aberto" : "pedidos em aberto"}`;
+          }
+          if (totEl) totEl.textContent = `${totalOrders}`;
+          if (convEl) convEl.textContent = `${conversion}%`;
+          if (avgEl) avgEl.textContent = App.Utils.formatCurrency(avgTicket);
+
+          const summaryLine = document.getElementById("receivable-summary-line");
+          const overduePill = document.getElementById("receivable-overdue-pill");
+          const pendingPill = document.getElementById("receivable-pending-pill");
+          const partialPill = document.getElementById("receivable-partial-pill");
+          const barPaid = document.getElementById("receivable-bar-paid");
+          const barDue = document.getElementById("receivable-bar-due");
+          const pctPaid = document.getElementById("receivable-pct-paid");
+          const pctDue = document.getElementById("receivable-pct-due");
+          const listEl = document.getElementById("receivable-list");
+
+          if (summaryLine) {
+            summaryLine.textContent = openItems.length > 0
+              ? `Saldo total pendente de recebimento: ${App.Utils.formatCurrency(totalReceivable)} em ${openItems.length} pedido(s).`
+              : "Nenhum saldo em aberto no momento. 100% dos pedidos ativos quitados.";
+          }
+
+          if (overduePill) {
+            if (overdueTotal > 0) {
+              overduePill.classList.remove("hidden");
+              overduePill.textContent = `Vencidos: ${App.Utils.formatCurrency(overdueTotal)}`;
+            } else {
+              overduePill.classList.add("hidden");
+            }
+          }
+          if (pendingPill) pendingPill.textContent = `${this.t("status_pending")}: ${App.Utils.formatCurrency(pendingTotal)}`;
+          if (partialPill) partialPill.textContent = `${this.t("status_partial")}: ${App.Utils.formatCurrency(partialTotal)}`;
+
+          if (barPaid) barPaid.style.width = `${paidPct}%`;
+          if (barDue) barDue.style.width = `${duePct}%`;
+          if (pctPaid) pctPaid.textContent = `${this.t("kpi_revenue")}: ${paidPct}% (${App.Utils.formatCurrency(revenue)})`;
+          if (pctDue) pctDue.textContent = `${this.t("kpi_receivable")}: ${duePct}% (${App.Utils.formatCurrency(totalReceivable)})`;
+
+          if (listEl) {
+            if (openItems.length === 0) {
+              listEl.innerHTML = `<div class="col-span-full text-[11px] text-emerald-400 bg-emerald-950/25 border border-emerald-500/20 rounded-xl px-3 py-2 flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> Sem valores pendentes a receber.</div>`;
+            } else {
+              listEl.innerHTML = openItems
+                .sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue) || b.remaining - a.remaining)
+                .map(item => `
+                  <div class="bg-slate-900/80 border ${item.isOverdue ? "border-rose-500/40" : "border-slate-700/70"} rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-white truncate">#${item.id} • ${App.Utils.escapeHtml(item.customer)}</div>
+                      <div class="text-[10px] ${item.isOverdue ? "text-rose-400 font-bold" : "text-slate-400"}">
+                        ${item.isOverdue ? "⚠️ Vencido" : App.Utils.escapeHtml(this.t("badge_" + item.status))}
+                        ${item.dueDate ? ` • ${App.Utils.escapeHtml(item.dueDate)}` : ""}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="font-extrabold text-amber-400">${App.Utils.formatCurrency(item.remaining)}</span>
+                      <button onclick="App.Services.openPixModal(${item.id})" title="Cobrar via Pix" aria-label="Cobrar via Pix" class="p-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 rounded-lg">
+                        <i class="fa-solid fa-qrcode text-[11px]"></i>
+                      </button>
+                      <button onclick="App.Services.sendOrderWhatsapp(${item.id})" title="Enviar cobrança no WhatsApp" aria-label="Enviar cobrança no WhatsApp" class="p-1.5 bg-green-500/15 hover:bg-green-500/25 text-green-400 rounded-lg">
+                        <i class="fa-brands fa-whatsapp text-[11px]"></i>
+                      </button>
+                    </div>
+                  </div>
+                `).join("");
+            }
+          }
+        },
+
+        updateCharts() {
+          if (typeof Chart === "undefined") return;
+
+          const statusCtx = document.getElementById("chart-status")?.getContext("2d");
+          const productsCtx = document.getElementById("chart-products")?.getContext("2d");
+          if (!statusCtx || !productsCtx) return;
+
+          const counts = [
+            App.State.orders.filter(o => o.status === "Aprovado").length,
+            App.State.orders.filter(o => o.status === "Pendente").length,
+            App.State.orders.filter(o => o.status === "Parcial").length,
+            App.State.orders.filter(o => o.status === "Cancelado").length
+          ];
+
+          const productTotals = {};
+          App.State.orders.filter(o => o.status !== "Cancelado").forEach(o => {
+            const list = Array.isArray(o.items) && o.items.length
+              ? o.items
+              : [{ product: o.product, quantity: o.quantity || 1, unitPrice: o.unitPrice || o.amount }];
+            list.forEach(it => {
+              const name = it.product || "Item";
+              const val = (Number(it.quantity) || 1) * (Number(it.unitPrice) || 0);
+              productTotals[name] = (productTotals[name] || 0) + val;
+            });
+          });
+
+          if (App.State.charts.status) App.State.charts.status.destroy();
+          if (App.State.charts.products) App.State.charts.products.destroy();
+
+          App.State.charts.status = new Chart(statusCtx, {
+            type: "doughnut",
+            data: {
+              labels: [this.t("badge_Aprovado"), this.t("badge_Pendente"), this.t("badge_Parcial"), this.t("badge_Cancelado")],
+              datasets: [{
+                data: counts,
+                backgroundColor: ["#10b981", "#f59e0b", "#3b82f6", "#f43f5e"],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } }
+            }
+          });
+
+          App.State.charts.products = new Chart(productsCtx, {
+            type: "bar",
+            data: {
+              labels: Object.keys(productTotals),
+              datasets: [{
+                label: this.t("kpi_revenue"),
+                data: Object.values(productTotals),
+                backgroundColor: "#6366f1",
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
+                y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "#1e293b" } }
+              }
+            }
+          });
 
           const insightsEl = document.getElementById("analytics-insights");
           if (insightsEl) {
@@ -2787,41 +3127,10 @@ html = html.replace(
             const key = el.getAttribute("data-i18n-placeholder");
             if (dict[key]) el.placeholder = dict[key];
           });
-        }
-      } catch (err) {
-        console.warn("Erro ao carregar Chart.js:", err);
-      }
-    }
 
-    function updateCharts() {
-      try {
-        if (!statusChartInstance || !productsChartInstance) {
-          initCharts();
-          return;
-        }
+          const flagEl = document.getElementById("header-lang-flag");
+          if (flagEl) flagEl.textContent = dict.flag;
 
-        const validOrders = getValidOrders();
-        const approved = validOrders.filter(o => o.status === 'Aprovado').length;
-        const pending = validOrders.filter(o => o.status === 'Pendente').length;
-        const canceled = validOrders.filter(o => o.status === 'Cancelado').length;
-
-        statusChartInstance.data.datasets[0].data = [approved, pending, canceled];
-        statusChartInstance.update();
-      } catch (err) {
-        console.warn("Erro ao atualizar gráficos:", err);
-      }
-    }
-
-    // AUTO-REPARO DE CÓDIGO E CONSOLE
-    function autoRepararSistema() {
-      let repaired = false;
-      try {
-        if (!Array.isArray(orders)) {
-          orders = INITIAL_ORDERS;
-          repaired = true;
-        }
-
-          document.getElementById("header-lang-flag").textContent = dict.flag;
           const welcomeEl = document.getElementById("gatopixel-welcome-msg");
           if (welcomeEl && dict.ai_welcome) welcomeEl.innerHTML = dict.ai_welcome;
         },
@@ -2874,60 +3183,21 @@ html = html.replace(
             toast.appendChild(btn);
           }
 
-        if (repaired) {
-          patchCount++;
-          safeSetText('repair-patch-count', `${patchCount} Alterações`);
-          logRepairConsole("[AUTO-FIX] Estado de memória sanitizado.");
-        }
-      } catch (e) {
-        console.warn("Auto-reparo ajustou falha interna");
-      }
+          container.appendChild(toast);
 
-      return { reparado: repaired };
-    }
+          requestAnimationFrame(() => {
+            toast.classList.remove("translate-y-2", "opacity-0");
+          });
 
-    window.executarDiagnosticoEAutoFixManual = function() {
-      autoRepararSistema();
-      logRepairConsole("[DIAGNÓSTICO] Diagnóstico manual efetuado.");
-      showToast("Diagnóstico completo!", "success");
-    };
-
-    function logRepairConsole(msg) {
-      try {
-        const consoleEl = document.getElementById('repair-console-log');
-        if (!consoleEl) return;
-        const div = document.createElement('div');
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-        consoleEl.appendChild(div);
-        consoleEl.scrollTop = consoleEl.scrollHeight;
-      } catch (e) {
-        console.warn("Console de reparo indisponível");
-      }
-    }
-
-    // PAINEL DESENVOLVEDOR
-    function loadDevJsonEditor() {
-      try {
-        const textarea = document.getElementById('dev-json-editor');
-        if (textarea) {
-          textarea.value = JSON.stringify(orders, null, 2);
-        }
-      } catch (e) {
-        console.warn("Erro ao carregar editor JSON");
-      }
-    }
-
-    window.saveDevJsonState = function() {
-      try {
-        const val = safeGetValue('dev-json-editor');
-        const parsed = JSON.parse(val);
-        if (Array.isArray(parsed)) {
-          orders = parsed;
-          saveState();
-          showToast("JSON do banco atualizado!", "success");
+          setTimeout(() => {
+            toast.classList.add("opacity-0", "-translate-y-2");
+            setTimeout(() => toast.remove(), 300);
+          }, 3500);
         }
       }
     };
+
+    window.exportSalesToCSV = () => App.Services.exportCSV();
 
     window.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
@@ -2938,48 +3208,18 @@ html = html.replace(
           "modal-product",
           "modal-pix-settings",
           "modal-dev-auth",
-          "modal-gatopixel-ai"
+          "modal-gatopixel-ai",
+          "modal-cash-report"
         ];
-        saveState();
-        loadDevJsonEditor();
-        showToast("Pedido de teste injetado!", "info");
-      } catch (err) {}
-    };
-
-    window.resetSystemDatabase = function() {
-      try {
-        orders = [];
-        saveState();
-        loadDevJsonEditor();
-        showToast("Banco de dados resetado!", "info");
-      } catch (err) {}
-    };
-
-    function showToast(message, type = "info") {
-      try {
-        const container = document.getElementById('toast-container');
-        if (!container) return;
-
-        const toast = document.createElement('div');
-        const bg = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
-        
-        toast.className = `${bg} text-white px-3.5 py-2 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-1.5 pointer-events-auto transition-all duration-300 ease-out transform translate-y-2 opacity-0`;
-        toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${message}`;
-
-        container.appendChild(toast);
-
-        requestAnimationFrame(() => {
-          toast.classList.remove('translate-y-2', 'opacity-0');
+        modals.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains("hidden")) {
+            if (id === "modal-pix") App.UI.closePixModal();
+            else App.UI.closeModal(id);
+          }
         });
-
-        setTimeout(() => {
-          toast.classList.add('opacity-0', '-translate-y-2');
-          setTimeout(() => toast.remove(), 300);
-        }, 3000);
-      } catch (e) {
-        console.warn("Toast fallback:", message);
       }
-    }
+    });
 
     window.addEventListener("DOMContentLoaded", () => {
       App.Services.init();
